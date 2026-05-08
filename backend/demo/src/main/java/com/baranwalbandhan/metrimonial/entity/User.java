@@ -21,7 +21,7 @@ public class User {
 
     private String password;
 
-    private String role;   // USER / ADMIN
-
+    private String role; // ADMIN / USER
     private boolean isPremium;
+    private boolean isActive;
 }

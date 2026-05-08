@@ -1,6 +1,9 @@
 package com.baranwalbandhan.metrimonial.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 @Entity
@@ -11,8 +14,14 @@ public class Profile {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Min(18)
+    @Max(60)
     private int age;
+    @NotBlank
+    private String gender;
+    @NotBlank
     private String profession;
+    @NotBlank
     private String city;
     private String bio;
 

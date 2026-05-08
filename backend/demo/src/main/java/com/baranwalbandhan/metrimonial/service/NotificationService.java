@@ -1,4 +1,18 @@
 package com.baranwalbandhan.metrimonial.service;
 
-public class NotificationService {
+import com.baranwalbandhan.metrimonial.entity.Notification;
+
+import java.util.List;
+
+public interface NotificationService {
+
+    void createNotification(String email, String message);
+
+    void createNotification(String email, String message, String type);
+
+    List<Notification> getMyNotifications(String email);
+
+    String markAsRead(Long id);
+
+
 }

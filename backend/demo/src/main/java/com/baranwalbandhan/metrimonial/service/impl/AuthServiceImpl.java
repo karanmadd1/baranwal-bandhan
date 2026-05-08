@@ -1,5 +1,6 @@
 package com.baranwalbandhan.metrimonial.service.impl;
 
+import com.baranwalbandhan.metrimonial.dto.request.ChangePasswordRequest;
 import com.baranwalbandhan.metrimonial.dto.request.LoginRequest;
 import com.baranwalbandhan.metrimonial.dto.request.RegisterRequest;
 import com.baranwalbandhan.metrimonial.dto.response.AuthResponse;
@@ -21,6 +22,9 @@ public class AuthServiceImpl implements AuthService {
     private PasswordEncoder passwordEncoder;
 
     @Autowired
+    private NotificationServiceImpl notificationService;
+
+    @Autowired
     private JwtUtil jwtUtil;
 
     @Override
@@ -39,7 +43,10 @@ public class AuthServiceImpl implements AuthService {
         user.setPremium(false);
 
         userRepository.save(user);
-
+        notificationService.createNotification(
+                "admin@gmail.com",
+                "New user registered: " + request.getEmail()
+        );
         return "User registered successfully";
     }
 
@@ -57,4 +64,26 @@ public class AuthServiceImpl implements AuthService {
 
         return new AuthResponse(token);
     }
+
+    @Override
+    public String changePassword(ChangePasswordRequest request, String email) {
+        // 1. Get user
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        // 2. Verify old password
+        if (!passwordEncoder.matches(request.getOldPassword(), user.getPassword())) {
+            throw new RuntimeException("Old password is incorrect");
+        }
+        // 3. Validate new password (basic check)
+        if (request.getNewPassword().length() < 6) {
+            throw new RuntimeException("Password must be at least 6 characters");
+        }
+        // 4. Encode new password
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        // 5. Save
+        userRepository.save(user);
+        return "Password updated successfully";
+    }
+
+
 }

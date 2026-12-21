@@ -1,0 +1,49 @@
+package com.baranwalbandhan.metrimonial.controller;
+
+import com.baranwalbandhan.metrimonial.dto.request.ProfileRequest;
+import com.baranwalbandhan.metrimonial.entity.Profile;
+import com.baranwalbandhan.metrimonial.service.ProfileService;
+import com.baranwalbandhan.metrimonial.security.JwtUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/profiles")
+public class ProfileController {
+
+    @Autowired
+    private ProfileService profileService;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    @PostMapping
+    public String createProfile(
+            @RequestBody ProfileRequest request,
+            @RequestHeader("Authorization") String token
+    ) {
+        String email = jwtUtil.extractEmail(token.substring(7));
+        return profileService.createProfile(request, email);
+    }
+
+    @GetMapping
+    public List<Profile> getAllProfiles() {
+        return profileService.getAllProfiles();
+    }
+
+    @GetMapping("/{id}")
+    public Profile getProfile(@PathVariable Long id) {
+        return profileService.getProfileById(id);
+    }
+
+    @PutMapping("/me")
+    public String updateMyProfile(
+            @RequestBody ProfileRequest request,
+            @RequestHeader("Authorization") String token
+    ) {
+        String email = jwtUtil.extractEmail(token.substring(7));
+        return profileService.updateMyProfile(request, email);
+    }
+}

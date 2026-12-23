@@ -17,8 +17,11 @@ public class Profile {
     @Min(18)
     @Max(60)
     private int age;
+
+    @Column(nullable = false, columnDefinition = "varchar(255) default 'unknown'")
     @NotBlank
     private String gender;
+
     @NotBlank
     private String profession;
     @NotBlank

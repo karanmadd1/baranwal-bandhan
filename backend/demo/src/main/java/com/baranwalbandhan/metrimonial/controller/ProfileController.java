@@ -10,10 +10,10 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
 
 @RestController
 @RequestMapping("/api/profiles")
@@ -33,11 +33,6 @@ public class ProfileController {
     ) {
         String email = jwtUtil.extractEmail(token.substring(7));
         return profileService.createProfile(request, email);
-    }
-
-    @GetMapping
-    public List<Profile> getAllProfiles() {
-        return profileService.getAllProfiles();
     }
 
     @GetMapping("/{id}")
@@ -82,8 +77,8 @@ public class ProfileController {
 
     @GetMapping
     public Page<Profile> getProfiles(
-            @RequestParam int page,
-            @RequestParam int size
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
         return profileRepository.findAll(PageRequest.of(page, size));
     }

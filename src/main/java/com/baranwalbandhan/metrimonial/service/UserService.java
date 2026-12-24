@@ -1,4 +1,4 @@
 package com.baranwalbandhan.metrimonial.service;
 
-public class UserService {
+public interface UserService {
 }

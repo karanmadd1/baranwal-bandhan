@@ -1,27 +1,40 @@
 package com.baranwalbandhan.metrimonial.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.*;
 
 @Entity
-@Data
 @Table(name = "users")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String name;
 
-    @Column(unique = true)
+    @Column(nullable = false, unique = true)
     private String email;
 
     private String phone;
 
+    @Column(nullable = false)
     private String password;
 
-    private String role;   // USER / ADMIN
+    // USER / ADMIN
+    @Column(nullable = false)
+    private String role = "USER";
 
-    private boolean isPremium;
+    // Premium subscription status
+    @Column(name = "is_premium", nullable = false)
+    private boolean isPremium = false;
+
+    // Account activation status
+    @Column(name = "is_active", nullable = false)
+    private boolean isActive = false;
 }

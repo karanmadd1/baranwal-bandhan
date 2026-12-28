@@ -1,12 +1,16 @@
 package com.baranwalbandhan.metrimonial.controller;
 
 import com.baranwalbandhan.metrimonial.dto.request.ProfileRequest;
+import com.baranwalbandhan.metrimonial.dto.response.ContactResponse;
 import com.baranwalbandhan.metrimonial.dto.response.ProfileResponse;
 import com.baranwalbandhan.metrimonial.entity.Profile;
+import com.baranwalbandhan.metrimonial.service.ContactService;
 import com.baranwalbandhan.metrimonial.service.ProfileService;
 import com.baranwalbandhan.metrimonial.security.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,6 +24,9 @@ public class ProfileController {
 
     @Autowired
     private JwtUtil jwtUtil;
+
+    @Autowired
+    private ContactService contactService;
 
     @PostMapping
     public String createProfile(
@@ -60,5 +67,13 @@ public class ProfileController {
             @RequestParam(defaultValue = "10") int size
     ) {
         return profileService.filterProfiles(city, gender, minAge, maxAge, profession, page, size);
+    }
+
+    @GetMapping("/{id}/contact")
+    public ResponseEntity<ContactResponse> viewContact(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(contactService.viewContact(authentication.getName(), id));
     }
 }

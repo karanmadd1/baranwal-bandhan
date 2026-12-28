@@ -25,4 +25,8 @@ public class ContactViewLog {
 
     @Column(name = "viewed_at", nullable = false)
     private LocalDateTime viewedAt;
+
+    // tracks which subscription period this view belongs to
+    @Column(name = "subscription_id", nullable = false)
+    private Long subscriptionId;
 }

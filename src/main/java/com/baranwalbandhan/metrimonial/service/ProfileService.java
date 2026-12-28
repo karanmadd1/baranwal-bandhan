@@ -29,6 +29,9 @@ public interface ProfileService {
     // Search profiles by city
     Page<ProfileResponse> searchProfiles(String city, int page, int size);
 
+    // Filter profiles by any combination of criteria
+    Page<ProfileResponse> filterProfiles(String city, String gender, Integer minAge, Integer maxAge, String profession, int page, int size);
+
     @Transactional(readOnly = true)
     ProfileResponse getProfileDetails(Long id);
 }

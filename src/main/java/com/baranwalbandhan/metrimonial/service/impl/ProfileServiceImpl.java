@@ -5,6 +5,7 @@ import com.baranwalbandhan.metrimonial.dto.response.ProfileResponse;
 import com.baranwalbandhan.metrimonial.entity.Profile;
 import com.baranwalbandhan.metrimonial.entity.User;
 import com.baranwalbandhan.metrimonial.repository.ProfileRepository;
+import com.baranwalbandhan.metrimonial.repository.ProfileSpecification;
 import com.baranwalbandhan.metrimonial.repository.UserRepository;
 import com.baranwalbandhan.metrimonial.service.ProfileService;
 import org.springframework.data.domain.Page;
@@ -156,6 +157,16 @@ public class ProfileServiceImpl implements ProfileService {
     private ProfileResponse convertToResponse(Profile profile) {
 
         return ProfileResponse.builder().id(profile.getId()).age(profile.getAge()).gender(profile.getGender()).profession(profile.getProfession()).city(profile.getCity()).bio(profile.getBio()).build();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<ProfileResponse> filterProfiles(String city, String gender, Integer minAge, Integer maxAge, String profession, int page, int size) {
+        Pageable pageable = createPageable(page, size);
+        return profileRepository.findAll(
+                ProfileSpecification.withFilters(city, gender, minAge, maxAge, profession),
+                pageable
+        ).map(this::convertToResponse);
     }
 
     private Pageable createPageable(int page, int size) {

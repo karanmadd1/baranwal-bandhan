@@ -1,10 +1,12 @@
 package com.baranwalbandhan.metrimonial.controller;
 
 import com.baranwalbandhan.metrimonial.dto.request.ProfileRequest;
+import com.baranwalbandhan.metrimonial.dto.response.ProfileResponse;
 import com.baranwalbandhan.metrimonial.entity.Profile;
 import com.baranwalbandhan.metrimonial.service.ProfileService;
 import com.baranwalbandhan.metrimonial.security.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -45,5 +47,18 @@ public class ProfileController {
     ) {
         String email = jwtUtil.extractEmail(token.substring(7));
         return profileService.updateMyProfile(request, email);
+    }
+
+    @GetMapping("/search")
+    public Page<ProfileResponse> searchProfiles(
+            @RequestParam(required = false) String city,
+            @RequestParam(required = false) String gender,
+            @RequestParam(required = false) Integer minAge,
+            @RequestParam(required = false) Integer maxAge,
+            @RequestParam(required = false) String profession,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return profileService.filterProfiles(city, gender, minAge, maxAge, profession, page, size);
     }
 }

@@ -16,12 +16,7 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.util.HexFormat;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class PaymentServiceImpl implements PaymentService {
@@ -40,10 +35,7 @@ public class PaymentServiceImpl implements PaymentService {
     @Value("${razorpay.secret:}")
     private String razorpaySecret;
 
-    public PaymentServiceImpl(
-            PaymentOrderRepository paymentOrderRepository,
-            SubscriptionService subscriptionService
-    ) {
+    public PaymentServiceImpl(PaymentOrderRepository paymentOrderRepository, SubscriptionService subscriptionService) {
         this.paymentOrderRepository = paymentOrderRepository;
         this.subscriptionService = subscriptionService;
     }
@@ -70,12 +62,8 @@ public class PaymentServiceImpl implements PaymentService {
                 .plan(normalizedPlan)
                 .amountInr(amountInr)
                 .amountPaise(amountPaise)
-                .currency("INR")
-                .provider(mode)
-                .status("CREATED")
-                .razorpayOrderId(orderId)
-                .createdAt(LocalDateTime.now())
-                .build();
+                .currency("INR").provider(mode).status("CREATED")
+                .razorpayOrderId(orderId).createdAt(LocalDateTime.now()).build();
 
         paymentOrderRepository.save(order);
 
@@ -91,19 +79,12 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     @Transactional
-    public Subscription verifyAndActivateSubscription(
-            String email,
-            String orderId,
-            String paymentId,
-            String signature,
-            String plan
-    ) {
+    public Subscription verifyAndActivateSubscription(String email, String orderId, String paymentId, String signature, String plan) {
         if (orderId == null || orderId.isBlank() || paymentId == null || paymentId.isBlank()) {
             throw new CustomException("orderId and paymentId are required", HttpStatus.BAD_REQUEST);
         }
 
-        PaymentOrder order = paymentOrderRepository.findByRazorpayOrderId(orderId)
-                .orElseThrow(() -> new CustomException("Order not found", HttpStatus.NOT_FOUND));
+        PaymentOrder order = paymentOrderRepository.findByRazorpayOrderId(orderId).orElseThrow(() -> new CustomException("Order not found", HttpStatus.NOT_FOUND));
 
         if (!order.getUserEmail().equalsIgnoreCase(email)) {
             throw new CustomException("Unauthorized: Order belongs to another user", HttpStatus.FORBIDDEN);
@@ -148,8 +129,7 @@ public class PaymentServiceImpl implements PaymentService {
         if (!"DUMMY".equalsIgnoreCase(provider.trim())) {
             throw new CustomException("Dummy checkout helper is disabled in RAZORPAY mode", HttpStatus.FORBIDDEN);
         }
-        PaymentOrder order = paymentOrderRepository.findByRazorpayOrderId(orderId)
-                .orElseThrow(() -> new CustomException("Order not found", HttpStatus.NOT_FOUND));
+        PaymentOrder order = paymentOrderRepository.findByRazorpayOrderId(orderId).orElseThrow(() -> new CustomException("Order not found", HttpStatus.NOT_FOUND));
 
         if (!order.getUserEmail().equalsIgnoreCase(email)) {
             throw new CustomException("Unauthorized: Order belongs to another user", HttpStatus.FORBIDDEN);
@@ -159,12 +139,7 @@ public class PaymentServiceImpl implements PaymentService {
         String signature = hmacSha256Hex(orderId + "|" + paymentId, DUMMY_SECRET);
         String resolvedPlan = (plan != null && !plan.isBlank()) ? normalizePlan(plan) : order.getPlan();
 
-        return Map.of(
-                "orderId", orderId,
-                "paymentId", paymentId,
-                "signature", signature,
-                "plan", resolvedPlan
-        );
+        return Map.of("orderId", orderId, "paymentId", paymentId, "signature", signature, "plan", resolvedPlan);
     }
 
     private String createRazorpayOrderId(int amountPaise, String plan) {

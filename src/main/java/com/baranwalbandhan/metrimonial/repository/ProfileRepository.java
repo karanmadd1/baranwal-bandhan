@@ -16,4 +16,6 @@ public interface ProfileRepository extends JpaRepository<Profile, Long>, JpaSpec
     Optional<Profile> findByUserEmail(String email);
 
     Page<Profile> findByCityContainingIgnoreCase(String city, Pageable pageable);
+
+    Optional<Profile> findByUserId(Long userId);
 }

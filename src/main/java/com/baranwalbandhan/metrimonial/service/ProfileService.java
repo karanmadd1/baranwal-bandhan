@@ -2,6 +2,7 @@ package com.baranwalbandhan.metrimonial.service;
 
 import com.baranwalbandhan.metrimonial.dto.request.ProfileRequest;
 import com.baranwalbandhan.metrimonial.dto.response.ProfileResponse;
+import com.baranwalbandhan.metrimonial.dto.response.ProfileSearchResponse;
 import com.baranwalbandhan.metrimonial.entity.Profile;
 import org.springframework.data.domain.Page;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,14 +25,17 @@ public interface ProfileService {
     String deleteMyProfile(String email);
 
     // Get paginated profiles
-    Page<ProfileResponse> getPaginatedProfiles(int page, int size);
+    Page<ProfileSearchResponse> getPaginatedProfiles(int page, int size);
 
     // Search profiles by city
-    Page<ProfileResponse> searchProfiles(String city, int page, int size);
+    Page<ProfileSearchResponse> searchProfiles(String city, int page, int size);
 
     // Filter profiles by any combination of criteria
-    Page<ProfileResponse> filterProfiles(String city, String gender, Integer minAge, Integer maxAge, String profession, int page, int size);
+    Page<ProfileSearchResponse> filterProfiles(String city, String gender, Integer minAge, Integer maxAge, String profession, int page, int size);
 
     @Transactional(readOnly = true)
     ProfileResponse getProfileDetails(Long id);
+
+    ProfileResponse getProfileByUserId(Long userId);
+
 }

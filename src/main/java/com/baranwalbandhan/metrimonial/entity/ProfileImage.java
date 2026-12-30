@@ -18,12 +18,13 @@ public class ProfileImage {
     private Long id;
 
     @Column(nullable = false, columnDefinition = "TEXT")
-    private String imageData; // Base64 encoded image
+    private String imageData;
 
     @Column(nullable = false)
-    private String contentType; // e.g. image/jpeg
+    private String contentType;
 
-    private boolean isPrimary = false;
+    @Column(name = "is_primary", nullable = false)
+    private boolean primary = false;
 
     private LocalDateTime uploadedAt = LocalDateTime.now();
 

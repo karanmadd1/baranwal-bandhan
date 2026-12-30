@@ -3,6 +3,7 @@ package com.baranwalbandhan.metrimonial.controller;
 import com.baranwalbandhan.metrimonial.dto.request.ProfileRequest;
 import com.baranwalbandhan.metrimonial.dto.response.ContactResponse;
 import com.baranwalbandhan.metrimonial.dto.response.ProfileResponse;
+import com.baranwalbandhan.metrimonial.dto.response.ProfileSearchResponse;
 import com.baranwalbandhan.metrimonial.entity.Profile;
 import com.baranwalbandhan.metrimonial.service.ContactService;
 import com.baranwalbandhan.metrimonial.service.ProfileService;
@@ -57,7 +58,7 @@ public class ProfileController {
     }
 
     @GetMapping("/search")
-    public Page<ProfileResponse> searchProfiles(
+    public Page<ProfileSearchResponse> searchProfiles(
             @RequestParam(required = false) String city,
             @RequestParam(required = false) String gender,
             @RequestParam(required = false) Integer minAge,
@@ -75,5 +76,15 @@ public class ProfileController {
             Authentication authentication
     ) {
         return ResponseEntity.ok(contactService.viewContact(authentication.getName(), id));
+    }
+
+    @GetMapping("/{userId}")
+    public ResponseEntity<ProfileResponse> getProfileByUserId(
+            @PathVariable Long userId
+    ) {
+
+        return ResponseEntity.ok(
+                profileService.getProfileByUserId(userId)
+        );
     }
 }
